@@ -1,46 +1,72 @@
-# HomeZ E-Commerce Platform
+# HomeZ
 
-HomeZ is a PHP and MySQL web application for an online home appliance store. It was built by a 5-member team at TAR UMT and includes a customer storefront, shopping cart, Stripe checkout, and a role-based admin panel.
+An online shop for home appliances, written in PHP and MySQL by a team of five at TAR UMT as coursework.
 
-## My contribution
+## What it does
 
-I built and maintained the **User Management module**, covering:
+- **Customers:** browse and search products, keep wishlists, manage a cart, check out with Stripe, write reviews, collect points and vouchers, and see order history
+- **Accounts:** registration, login, profile, address book, and password reset by e-mail
+- **Admin:** manage products, orders and users, and view reports, with separate super admin and product admin roles
 
-- Account registration, email/session login, and logout flows
-- Customer profile management and account updates
-- Password recovery and reset flow via PHPMailer
-- Session state handling and role checks across customer and admin views
+## My part
 
-## Features
+I built **user management**: registration and login, sessions and role checks, customer profiles, and the password reset flow.
 
-- **Customer storefront:** product catalog, category browsing, product detail pages, and product enquiries with Google reCAPTCHA verification
-- **Cart and checkout:** database-backed shopping cart with item selection and Stripe Embedded Checkout integration
-- **Admin panel:** product catalog CRUD, category management, order handling, and role-separated admin access (Super Admin and Product Manager)
+## Stack
 
-## Tech stack
+PHP 8, MySQL through PDO, plain JavaScript and CSS, Stripe Checkout, PHPMailer and Google reCAPTCHA.
 
-- **Backend:** PHP 8+, PDO (MySQL), PHPMailer, Stripe PHP SDK
-- **Frontend:** HTML, CSS, JavaScript
-- **Database:** MySQL (`database/homez.sql`)
+## Run it
 
-## Local setup
+Needs PHP 8.0+, MySQL or MariaDB, and [Composer](https://getcomposer.org).
 
-1. Clone the repository:
+1. Get the code and install the two libraries. The code expects them in `project/app/lib/vendor`.
+
    ```bash
    git clone https://github.com/chunjie0213-ai/homez-ecommerce.git
    cd homez-ecommerce
+   composer require --working-dir=project/app/lib stripe/stripe-php phpmailer/phpmailer
    ```
-2. Create a MySQL database named `homez` and import `database/homez.sql`.
-3. Copy `project/app/config.sample.php` to `project/app/config.php` and set your local database credentials, Stripe test keys, SMTP credentials, and reCAPTCHA keys.
-4. Serve the application from `project/app` using XAMPP, MAMP, Laragon, or PHP's built-in server:
+
+2. Import the sample data. This creates a database called `homez`.
+
    ```bash
-   cd project/app
-   php -S localhost:8000
+   mysql -u root -p < database/homez.sql
    ```
-5. Open `http://localhost:8000/login.php` for the customer storefront, or `http://localhost:8000/admin/login.php?secret=123456` for the local admin login page.
 
-> Demo accounts are seeded in `database/homez.sql` for local testing. Register a new account through `/register.php` or update passwords in your local database before running demos.
+3. Create your settings file, then fill in the database login. Use **test** keys only for Stripe.
 
-## Note
+   ```bash
+   cp project/app/config.sample.php project/app/config.php
+   ```
 
-Built for academic and portfolio demonstration purposes and intended for local development environments.
+   Pages load without Stripe, SMTP or reCAPTCHA keys, but checkout, e-mail and the enquiry form need them. `config.php` is ignored by Git.
+
+4. Start the site.
+
+   ```bash
+   php -S localhost:8000 -t project/app
+   ```
+
+   Open http://localhost:8000.
+
+### Sign in to the admin pages
+
+The sample accounts have no published passwords. Set one on your local copy:
+
+```bash
+HASH=$(php -r "echo sha1('choose-a-local-password');")
+mysql -u root -p homez -e "UPDATE user SET password='$HASH' WHERE email='admin@gmail.com';"
+```
+
+Then open http://localhost:8000/admin/login.php?secret=123456. That value is a fixed demo gate in `project/app/admin/login.php`, not a security control.
+
+## Known limits
+
+This is coursework for local use. Do not put it online as it is:
+
+- Passwords are stored as unsalted SHA-1. A real site should use `password_hash()` and `password_verify()`.
+- The admin gate value is written in the source code.
+- There are no automated tests.
+
+The people, addresses and phone numbers in `database/homez.sql` are placeholders.
